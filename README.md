@@ -1,4 +1,4 @@
-# star-watch
+# RepoAtlas
 
 Upload repos from a GitHub star list into SurrealDB Cloud with AI-generated
 summaries, topic categorization, and vector embeddings for semantic similarity
@@ -18,8 +18,8 @@ search.
 ### 1. Clone and install dependencies
 
 ```sh
-git clone https://github.com/kevinmichaelchen/star-watch.git
-cd star-watch
+git clone https://github.com/dev09261/RepoAtlas.git
+cd RepoAtlas
 go mod download
 ```
 
@@ -59,72 +59,72 @@ EMBEDDING_MODEL=text-embedding-3-small
 ### 3. Initialize the database schema
 
 ```sh
-go run ./cmd/star-watch schema
+go run ./cmd/RepoAtlas schema
 ```
 
 ### 4. Fetch and store repos
 
 ```sh
 # First run — fetches configured list(s) from GitHub API and caches to stars.json
-go run ./cmd/star-watch sync --skip-enrich
+go run ./cmd/RepoAtlas sync --skip-enrich
 
 # Subsequent runs use incremental updates from stars.json
-go run ./cmd/star-watch sync --skip-enrich
+go run ./cmd/RepoAtlas sync --skip-enrich
 
 # Force re-fetch from GitHub for all configured lists
-go run ./cmd/star-watch sync --skip-enrich --refresh
+go run ./cmd/RepoAtlas sync --skip-enrich --refresh
 ```
 
 ### 5. Enrich with AI summaries and embeddings
 
 ```sh
 # Full pipeline: upsert + summarize + embed
-go run ./cmd/star-watch sync
+go run ./cmd/RepoAtlas sync
 
 # Re-enrich all repos (even previously enriched ones)
-go run ./cmd/star-watch sync --force
+go run ./cmd/RepoAtlas sync --force
 ```
 
 ### 6. Search and explore
 
 ```sh
 # Semantic similarity search
-go run ./cmd/star-watch search "RAG framework"
-go run ./cmd/star-watch search -k 5 "vector database for embeddings"
-go run ./cmd/star-watch search --markdown \
+go run ./cmd/RepoAtlas search "RAG framework"
+go run ./cmd/RepoAtlas search -k 5 "vector database for embeddings"
+go run ./cmd/RepoAtlas search --markdown \
   --fields "full_name,stars,created_at,url,score" \
   --sort "score desc,stars desc" \
   "agentic memory"
 
 # Re-rank by stars inside a semantic candidate pool
-go run ./cmd/star-watch search --json -k 10 --pool 100 \
+go run ./cmd/RepoAtlas search --json -k 10 --pool 100 \
   --fields "full_name,stars,created_at,url,score" \
   --sort "stars desc" \
   "agentic memory"
 
 # Stats and category breakdown
-go run ./cmd/star-watch stats
+go run ./cmd/RepoAtlas stats
 ```
 
 ## CLI Reference
 
 | Command | Description |
 |---------|-------------|
-| `star-watch schema` | Initialize/update SurrealDB schema |
-| `star-watch sync` | Full pipeline: fetch, enrich, embed, store |
-| `star-watch sync --skip-enrich` | Fetch and store only (no LLM/embedding calls) |
-| `star-watch sync --force` | Re-enrich all repos |
-| `star-watch sync --refresh` | Re-fetch from GitHub (bypass `stars.json` cache) |
-| `star-watch search "query"` | Vector similarity search (default top 10) |
-| `star-watch search -k 5 "query"` | Vector similarity search (top k) |
-| `star-watch search --markdown ...` | Markdown table output for reports |
-| `star-watch search --pool 100 --sort "stars desc" ...` | Semantic retrieval + in-memory rerank |
-| `star-watch stats` | Show counts and category breakdown |
+| `RepoAtlas schema` | Initialize/update SurrealDB schema |
+| `RepoAtlas sync` | Full pipeline: fetch, enrich, embed, store |
+| `RepoAtlas sync --skip-enrich` | Fetch and store only (no LLM/embedding calls) |
+| `RepoAtlas sync --force` | Re-enrich all repos |
+| `RepoAtlas sync --refresh` | Re-fetch from GitHub (bypass `stars.json` cache) |
+| `RepoAtlas search "query"` | Vector similarity search (default top 10) |
+| `RepoAtlas search -k 5 "query"` | Vector similarity search (top k) |
+| `RepoAtlas search --markdown ...` | Markdown table output for reports |
+| `RepoAtlas search --pool 100 --sort "stars desc" ...` | Semantic retrieval + in-memory rerank |
+| `RepoAtlas stats` | Show counts and category breakdown |
 
 ## Architecture
 
 ```
-cmd/star-watch/main.go        CLI (cobra)
+cmd/RepoAtlas/main.go        CLI (cobra)
 internal/
   config/config.go             .env → Config struct
   models/repo.go               Shared types
